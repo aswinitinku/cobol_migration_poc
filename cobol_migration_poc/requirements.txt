@@ -1,0 +1,14 @@
+# COBOL to SQLite Migration - Python Dependencies
+# This POC uses only Python standard library modules
+
+# No external dependencies required!
+# The following standard library modules are used:
+# - sqlite3 (for SQLite database operations)
+# - struct (for binary data handling)
+# - codecs (for EBCDIC encoding/decoding via cp037)
+# - re (for regex pattern matching in copybook parsing)
+# - random (for generating dummy data)
+# - datetime (for date handling)
+
+# For PostgreSQL migration:
+psycopg2-binary==2.9.9
