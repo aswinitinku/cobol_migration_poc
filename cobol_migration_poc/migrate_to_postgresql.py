@@ -7,6 +7,9 @@ Supports both INSERT and COPY methods for data loading
 import psycopg2
 import io
 from copybook_parser import CopybookParser
+from azure.storage.blob import BlobServiceClient
+import os 
+
 
 
 def decode_comp3(data):
@@ -319,18 +322,32 @@ def migrate_to_postgresql(copybook_path, data_path, db_config, use_copy=True):
         cursor.close()
         conn.close()
 
+connection_string = os.getenv("BLOB_CONNECTION_STRING")
+container_name = os.getenv("BLOB_CONTAINER_NAME")
+
+blob_service_client = BlobServiceClient.from_connection_string(connection_string)
+container_client = blob_service_client.get_container_client(container_name)
+
+def download_blob(blob_name, local_file):
+    blob_client = container_client.get_blob_client(blob_name)
+    with open(local_file, "wb") as f:
+        f.write(blob_client.download_blob().readall())
+
+# Download files
+download_blob("employee.cpy", "employee.cpy")
+download_blob("employee.dat", "employee.dat")
 
 def main():
     """Main entry point"""
-    copybook_path = 'employee.cpy'
-    data_path = 'employee.dat'
+    copybook_path = "employee.cpy"
+    data_path = "employee.dat"
 
     # PostgreSQL connection configuration
     db_config = {
-        'host': 'localhost',
-        'database': 'cobol_migration',
-        'user': 'postgres',
-        'password': 'postgres',
+        'host': os.getenv("DB_HOST"),
+        'database': os.getenv("DB_NAME"),
+        'user': os.getenv("DB_USER"),
+        'password': os.getenv("DB_PASSWORD"),
         'port': 5432
     }
 
